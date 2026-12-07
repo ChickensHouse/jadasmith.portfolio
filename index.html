@@ -86,6 +86,10 @@
     <p>This portfolio shows how I work. You'll find my mission statement, resume, two database systems I designed and built on Microsoft Power Platform, a code sample, and what people I've worked with say about me.</p>
     <a class="btn primary" href="#projects">See my projects</a>
     <a class="btn ghost" href="#resume">View resume</a>
+    <div class="why">
+      <strong>Why this is here</strong>
+      This landing page replaces a traditional cover letter. It shows written communication, the ability to summarize my experience clearly, and a clear career direction.
+    </div>
   </div>
 </section>
 
@@ -164,6 +168,10 @@
       <li><strong>Database Project:</strong> Created a relational database for a horse stable management system using MySQL and ER diagrams.</li>
     </ul>
 
+    <div class="todo">
+      <span class="label">TO ADD</span><br>
+      <strong>Volunteer / community experience:</strong> add a short list here with descriptions that highlight IT or soft skills (only things you actually did), or delete this box if you have none.
+    </div>
 
     <div class="why">
       <strong>Why this is here</strong>
@@ -176,7 +184,7 @@
 <section id="projects">
   <div class="wrap">
     <h2>Project Work</h2>
-    <p>This system started as real work project at my placement. With my employer's permission, I rebuilt it with fictional data so I can show how they work. All names, tests, and records below are made up.</p>
+    <p>These two systems started as real work projects at my placement. With my employer's permission, I rebuilt both with fictional data so I can show how they work. All names, tests, and records below are made up.</p>
 
     <!-- Project 1 -->
     <h3>1. Certification &amp; Test Tracking System</h3>
@@ -193,6 +201,127 @@
       </ul>
       <p><strong>Tools:</strong> Excel, Power Query, Power Apps, Power BI, DAX</p>
 
+      <h4 style="margin:22px 0 6px;color:var(--accent)">Live demo: compliance dashboard</h4>
+      <p>This is an interactive web version of the Power BI dashboard, running on the same fictional workbook. Filter by unit, click a status, and watch the numbers update. The Power BI screenshots follow.</p>
+<div id="dash" class="dash">
+<style>
+#dash{--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--grid:var(--border);margin:18px 0 8px}
+#dash .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
+#dash label{font-size:.85rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+#dash select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+#dash .seg{display:flex;flex-wrap:wrap;gap:6px}
+#dash .seg button{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+#dash .seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+#dash .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+#dash .kpi{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--card)}
+#dash .kpi .l{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+#dash .kpi .v{font-size:1.9rem;font-weight:700;line-height:1.2}
+#dash .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px}
+@media(max-width:760px){#dash .grid{grid-template-columns:1fr}}
+#dash .pnl{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--card);min-width:0}
+#dash h4{margin:0 0 8px;font-size:.95rem;color:var(--text)}
+#dash .ic{display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:1;flex:none}
+#dash .ic.o{background:var(--crit);color:#fff}#dash .ic.s{background:var(--warn);color:#191919}#dash .ic.u{background:var(--good);color:#fff}
+#dash .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;margin-top:6px}
+#dash .legend button{all:unset;cursor:pointer;display:flex;gap:6px;align-items:center;padding:2px 4px;border-radius:6px}
+#dash .legend button:focus-visible{outline:2px solid var(--accent)}
+#dash .tw{max-height:330px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+#dash table{border-collapse:collapse;width:100%;min-width:480px;font-size:.85rem}
+#dash th{position:sticky;top:0;background:var(--bg-alt);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+#dash td{padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+#dash td.n,#dash th.n{text-align:right;font-variant-numeric:tabular-nums}
+#dash .pill{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#dash svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+#dash .tip{position:fixed;z-index:50;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none}
+#dash .note{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+#dash .wide{grid-column:1/-1}
+#dash .empty{color:var(--muted);font-size:.85rem;padding:10px}
+</style>
+
+<div class="bar">
+  <label>Unit <select id="dUnit"></select></label>
+  <div class="seg" id="dSeg" role="group" aria-label="Filter tests by status"></div>
+</div>
+<div class="kpis" id="dKpi"></div>
+<div class="grid">
+  <div class="pnl"><h4>Tests by status</h4><div id="dDonut"></div><div class="legend" id="dLegend"></div></div>
+  <div class="pnl"><h4>Tests <span id="dCount" style="font-weight:400;color:var(--muted)"></span></h4><div class="tw" id="dTests"></div></div>
+  <div class="pnl"><h4>Completed tests per month <span style="font-weight:400;color:var(--muted)">(last 12 months)</span></h4><div id="dBars"></div></div>
+  <div class="pnl"><h4>Open retests</h4><div class="tw" id="dRetests" style="max-height:220px"></div></div>
+</div>
+<p class="note">Interactive demo built from the fictional workbook data. Report date fixed at November 20, 2026. Pick a unit or click a status to filter. Hover or tab to the chart bars for values.</p>
+<div class="tip" id="dTip"></div>
+<script>
+(function(){
+const D={"tests":[{"id":1,"name":"Heavy Metals PT (HEAVY-MET)","unit":"Chemistry Diagnostics","planned":"2027-01-10","last":"2026-01-10","years":1},{"id":2,"name":"Pesticide Screen (PEST-SCR)","unit":"Chemistry Diagnostics","planned":"2027-02-05","last":"2026-02-05","years":1},{"id":3,"name":"Salmonella PT (SALM-PT)","unit":"Microbiology Diagnostics","planned":"2027-03-05","last":"2026-03-05","years":1},{"id":4,"name":"Listeria PT (LIST-PT)","unit":"Microbiology Diagnostics","planned":"2027-03-07","last":"2026-03-07","years":1},{"id":5,"name":"DNA Sequencing (DNA-SEQ)","unit":"Molecular Biology","planned":"2028-01-15","last":"2026-01-15","years":2},{"id":6,"name":"PCR Validation (PCR-VAL)","unit":"Molecular Biology","planned":"2027-04-01","last":"2026-04-01","years":1},{"id":7,"name":"Allergen Detection (ALLERGEN)","unit":"Food Safety Laboratory","planned":"2027-05-10","last":"2026-05-10","years":1},{"id":8,"name":"Water Quality (WATER-QA)","unit":"Environmental Testing","planned":"2027-06-08","last":"2026-06-08","years":1},{"id":9,"name":"Soil Metals (SOIL-MET)","unit":"Environmental Testing","planned":"2028-07-01","last":"2026-07-01","years":2},{"id":10,"name":"Mycotoxin Panel (MYCO-TOX)","unit":"Food Safety Laboratory","planned":"2027-08-02","last":"2026-08-02","years":1},{"id":11,"name":"E.Coli PT (ECOLI-PT)","unit":"Microbiology Diagnostics","planned":"2026-12-03","last":"2025-12-03","years":1},{"id":12,"name":"Campylobacter PT (CAMPY-PT)","unit":"Microbiology Diagnostics","planned":"2026-09-18","last":"2025-09-18","years":1},{"id":13,"name":"Norovirus Panel (NORO-01)","unit":"Molecular Biology","planned":"2028-05-08","last":"2026-05-08","years":2},{"id":14,"name":"Influenza PCR (FLU-PCR)","unit":"Molecular Biology","planned":"2027-06-10","last":"2026-06-10","years":1},{"id":15,"name":"Legionella PT (LEGIO-PT)","unit":"Environmental Testing","planned":"2028-07-15","last":"2026-07-15","years":2},{"id":16,"name":"Sterility Check (STER-01)","unit":"Media Preparation","planned":"2026-12-10","last":"2025-12-10","years":1},{"id":17,"name":"Media Validation (MEDIA-VAL)","unit":"Media Preparation","planned":"2027-02-22","last":"2026-02-22","years":1},{"id":18,"name":"Pathogen Screen (PATH-01)","unit":"Molecular Biology","planned":"2028-04-15","last":"2026-04-15","years":2},{"id":19,"name":"MRSA PT (MRSA-PT)","unit":"Microbiology Diagnostics","planned":"2026-11-28","last":"2025-11-28","years":1},{"id":20,"name":"AFB Culture (AFB-CULT)","unit":"Microbiology Diagnostics","planned":"2028-09-15","last":"2026-09-15","years":2},{"id":21,"name":"Copper Analysis (COPPER-01)","unit":"Environmental Testing","planned":"2026-12-15","last":"2025-12-15","years":1},{"id":22,"name":"Arsenic Analysis (ARSENIC-01)","unit":"Environmental Testing","planned":"2026-10-30","last":"2025-10-30","years":1},{"id":23,"name":"Mercury Analysis (MERCURY-01)","unit":"Environmental Testing","planned":"2027-05-05","last":"2026-05-05","years":1},{"id":24,"name":"Cadmium Analysis (CADMIUM-01)","unit":"Environmental Testing","planned":"2027-10-20","last":"2026-10-20","years":1},{"id":25,"name":"Cryptosporidium (CRYPTO-PCR)","unit":"Molecular Biology","planned":"2028-09-10","last":"2026-09-10","years":2},{"id":26,"name":"Giardia Detection (GIARDIA-PT)","unit":"Molecular Biology","planned":"2028-10-05","last":"2026-10-05","years":2},{"id":27,"name":"Feed Safety Panel (FEED-01)","unit":"Food Safety Laboratory","planned":"2026-12-19","last":"2025-12-19","years":1},{"id":28,"name":"Residue Analysis (RESIDUE-01)","unit":"Food Safety Laboratory","planned":"2027-03-19","last":"2026-03-19","years":1},{"id":29,"name":"Lab Audit Program (AUDIT-01)","unit":"Quality Assurance","planned":"2026-09-12","last":"2023-09-12","years":3},{"id":30,"name":"Document Review (DOC-REV)","unit":"Quality Assurance","planned":"2026-10-04","last":"2023-10-04","years":3},{"id":31,"name":"CAPA Verification (CAPA-01)","unit":"Quality Assurance","planned":"2026-08-20","last":"2024-08-20","years":2},{"id":32,"name":"Equipment Calibration (CAL-01)","unit":"Chemistry Diagnostics","planned":"2027-01-05","last":"2026-01-05","years":1},{"id":33,"name":"Balance Verification (BAL-01)","unit":"Chemistry Diagnostics","planned":"2027-01-13","last":"2026-01-13","years":1},{"id":34,"name":"pH Meter Check (PH-01)","unit":"Chemistry Diagnostics","planned":"2027-04-17","last":"2026-04-17","years":1},{"id":35,"name":"Autoclave Validation (AUTO-01)","unit":"Media Preparation","planned":"2026-10-15","last":"2024-10-15","years":2},{"id":36,"name":"Environmental Monitoring (ENV-MON)","unit":"Biosecurity Operations","planned":"2027-03-08","last":"2026-03-08","years":1},{"id":37,"name":"Air Sampling (AIR-01)","unit":"Biosecurity Operations","planned":"2027-10-22","last":"2026-10-22","years":1},{"id":38,"name":"Surface Swab Panel (SWAB-01)","unit":"Biosecurity Operations","planned":"2027-11-12","last":"2026-11-12","years":1},{"id":39,"name":"Biosafety Inspection (BSAFE-01)","unit":"Biosecurity Operations","planned":"2029-08-01","last":"2026-08-01","years":3},{"id":40,"name":"Training Assessment (TRAIN-01)","unit":"Quality Assurance","planned":"2028-11-09","last":"2026-11-09","years":2}],"comp":[{"test":"Heavy Metals PT (HEAVY-MET)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2026-01-10","result":"Pass","src":"Internal","open":0},{"test":"Heavy Metals PT (HEAVY-MET)","unit":"Chemistry Diagnostics","who":"Jessica White","date":"2026-01-10","result":"Pass","src":"Internal","open":0},{"test":"Pesticide Screen (PEST-SCR)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2026-02-05","result":"Pass","src":"Internal","open":0},{"test":"Pesticide Screen (PEST-SCR)","unit":"Chemistry Diagnostics","who":"Jessica White","date":"2026-02-05","result":"Pass","src":"Internal","open":0},{"test":"DNA Sequencing (DNA-SEQ)","unit":"Molecular Biology","who":"Sophia Green","date":"2026-01-15","result":"Pass","src":"Internal","open":0},{"test":"DNA Sequencing (DNA-SEQ)","unit":"Molecular Biology","who":"Ethan Hall","date":"2026-01-15","result":"Pass","src":"Internal","open":0},{"test":"PCR Validation (PCR-VAL)","unit":"Molecular Biology","who":"Sophia Green","date":"2026-04-01","result":"Pass","src":"Internal","open":0},{"test":"PCR Validation (PCR-VAL)","unit":"Molecular Biology","who":"Ethan Hall","date":"2026-04-01","result":"Pass","src":"Internal","open":0},{"test":"Norovirus Panel (NORO-01)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2026-05-08","result":"Pass","src":"Internal","open":0},{"test":"Norovirus Panel (NORO-01)","unit":"Molecular Biology","who":"Ethan Hall","date":"2026-05-08","result":"Pass","src":"Internal","open":0},{"test":"Influenza PCR (FLU-PCR)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2025-06-10","result":"Pass","src":"Internal","open":0},{"test":"Influenza PCR (FLU-PCR)","unit":"Molecular Biology","who":"Sophia Green","date":"2025-06-10","result":"Pass","src":"Internal","open":0},{"test":"Influenza PCR (FLU-PCR)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2026-06-10","result":"Pass","src":"Internal","open":0},{"test":"Influenza PCR (FLU-PCR)","unit":"Molecular Biology","who":"Sophia Green","date":"2026-06-10","result":"Pass","src":"Internal","open":0},{"test":"Sterility Check (STER-01)","unit":"Media Preparation","who":"Sophia Green","date":"2024-12-10","result":"Pass","src":"Internal","open":0},{"test":"Sterility Check (STER-01)","unit":"Media Preparation","who":"Jessica White","date":"2024-12-10","result":"Pass","src":"Internal","open":0},{"test":"Sterility Check (STER-01)","unit":"Media Preparation","who":"Sophia Green","date":"2025-12-10","result":"Pass","src":"Internal","open":0},{"test":"Sterility Check (STER-01)","unit":"Media Preparation","who":"Jessica White","date":"2025-12-10","result":"Pass","src":"Internal","open":0},{"test":"Media Validation (MEDIA-VAL)","unit":"Media Preparation","who":"Ethan Hall","date":"2026-02-22","result":"Pass","src":"Internal","open":0},{"test":"Media Validation (MEDIA-VAL)","unit":"Media Preparation","who":"Jessica White","date":"2026-02-22","result":"Pass","src":"Internal","open":0},{"test":"Pathogen Screen (PATH-01)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2024-04-15","result":"Pass","src":"Internal","open":0},{"test":"Pathogen Screen (PATH-01)","unit":"Molecular Biology","who":"Sophia Green","date":"2024-04-15","result":"Pass","src":"Internal","open":0},{"test":"Pathogen Screen (PATH-01)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2026-04-15","result":"Pass","src":"Internal","open":0},{"test":"Pathogen Screen (PATH-01)","unit":"Molecular Biology","who":"Sophia Green","date":"2026-04-15","result":"Pass","src":"Internal","open":0},{"test":"Lab Audit Program (AUDIT-01)","unit":"Quality Assurance","who":"Avery Lewis","date":"2023-09-12","result":"Pass","src":"Internal","open":0},{"test":"Lab Audit Program (AUDIT-01)","unit":"Quality Assurance","who":"Blake Scott","date":"2023-09-12","result":"Pass","src":"Internal","open":0},{"test":"Document Review (DOC-REV)","unit":"Quality Assurance","who":"Avery Lewis","date":"2020-10-04","result":"Pass","src":"Internal","open":0},{"test":"Document Review (DOC-REV)","unit":"Quality Assurance","who":"Blake Scott","date":"2020-10-04","result":"Pass","src":"Internal","open":0},{"test":"Document Review (DOC-REV)","unit":"Quality Assurance","who":"Avery Lewis","date":"2023-10-04","result":"Pass","src":"Internal","open":0},{"test":"Document Review (DOC-REV)","unit":"Quality Assurance","who":"Blake Scott","date":"2023-10-04","result":"Pass","src":"Internal","open":0},{"test":"CAPA Verification (CAPA-01)","unit":"Quality Assurance","who":"Avery Lewis","date":"2024-08-20","result":"Pass","src":"Internal","open":0},{"test":"CAPA Verification (CAPA-01)","unit":"Quality Assurance","who":"Blake Scott","date":"2024-08-20","result":"Pass","src":"Internal","open":0},{"test":"Equipment Calibration (CAL-01)","unit":"Chemistry Diagnostics","who":"Mason Anderson","date":"2025-01-05","result":"Pass","src":"Internal","open":0},{"test":"Equipment Calibration (CAL-01)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2025-01-05","result":"Pass","src":"Internal","open":0},{"test":"Equipment Calibration (CAL-01)","unit":"Chemistry Diagnostics","who":"Mason Anderson","date":"2026-01-05","result":"Pass","src":"Internal","open":0},{"test":"Equipment Calibration (CAL-01)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2026-01-05","result":"Pass","src":"Internal","open":0},{"test":"Balance Verification (BAL-01)","unit":"Chemistry Diagnostics","who":"Mason Anderson","date":"2026-01-13","result":"Pass","src":"Internal","open":0},{"test":"Balance Verification (BAL-01)","unit":"Chemistry Diagnostics","who":"Jessica White","date":"2026-01-13","result":"Pass","src":"Internal","open":0},{"test":"pH Meter Check (PH-01)","unit":"Chemistry Diagnostics","who":"Sam Foster","date":"2025-04-17","result":"Pass","src":"Internal","open":0},{"test":"pH Meter Check (PH-01)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2025-04-17","result":"Pass","src":"Internal","open":0},{"test":"pH Meter Check (PH-01)","unit":"Chemistry Diagnostics","who":"Sam Foster","date":"2026-04-17","result":"Pass","src":"Internal","open":0},{"test":"pH Meter Check (PH-01)","unit":"Chemistry Diagnostics","who":"Liam King","date":"2026-04-17","result":"Pass","src":"Internal","open":0},{"test":"Autoclave Validation (AUTO-01)","unit":"Media Preparation","who":"Sophia Green","date":"2024-10-15","result":"Pass","src":"Internal","open":0},{"test":"Autoclave Validation (AUTO-01)","unit":"Media Preparation","who":"Jessica White","date":"2024-10-15","result":"Pass","src":"Internal","open":0},{"test":"Environmental Monitoring (ENV-MON)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2025-03-08","result":"Pass","src":"Internal","open":0},{"test":"Environmental Monitoring (ENV-MON)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2025-03-08","result":"Pass","src":"Internal","open":0},{"test":"Environmental Monitoring (ENV-MON)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2026-03-08","result":"Pass","src":"Internal","open":0},{"test":"Environmental Monitoring (ENV-MON)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2026-03-08","result":"Pass","src":"Internal","open":0},{"test":"Air Sampling (AIR-01)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2026-10-22","result":"Pass","src":"Internal","open":0},{"test":"Air Sampling (AIR-01)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2026-10-22","result":"Pass","src":"Internal","open":0},{"test":"Biosafety Inspection (BSAFE-01)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2026-08-01","result":"Pass","src":"Internal","open":0},{"test":"Biosafety Inspection (BSAFE-01)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2026-08-01","result":"Pass","src":"Internal","open":0},{"test":"Training Assessment (TRAIN-01)","unit":"Quality Assurance","who":"Avery Lewis","date":"2024-11-09","result":"Pass","src":"Internal","open":0},{"test":"Training Assessment (TRAIN-01)","unit":"Quality Assurance","who":"Blake Scott","date":"2024-11-09","result":"Pass","src":"Internal","open":0},{"test":"Training Assessment (TRAIN-01)","unit":"Quality Assurance","who":"Avery Lewis","date":"2026-11-09","result":"Pass","src":"Internal","open":0},{"test":"Training Assessment (TRAIN-01)","unit":"Quality Assurance","who":"Blake Scott","date":"2026-11-09","result":"Pass","src":"Internal","open":0},{"test":"Salmonella PT (SALM-PT)","unit":"Microbiology Diagnostics","who":"David Chen","date":"2026-03-05","result":"Pass","src":"External","open":0},{"test":"Salmonella PT (SALM-PT)","unit":"Microbiology Diagnostics","who":"Ryan Jones","date":"2026-03-05","result":"Pass","src":"External","open":0},{"test":"Listeria PT (LIST-PT)","unit":"Microbiology Diagnostics","who":"David Chen","date":"2026-03-07","result":"Pass","src":"External","open":0},{"test":"Listeria PT (LIST-PT)","unit":"Microbiology Diagnostics","who":"Ryan Jones","date":"2026-03-07","result":"Pass","src":"External","open":0},{"test":"Allergen Detection (ALLERGEN)","unit":"Food Safety Laboratory","who":"Noah Brown","date":"2026-05-10","result":"Pass","src":"External","open":0},{"test":"Allergen Detection (ALLERGEN)","unit":"Food Safety Laboratory","who":"Chloe Walker","date":"2026-05-10","result":"Pass","src":"External","open":0},{"test":"Water Quality (WATER-QA)","unit":"Environmental Testing","who":"Olivia Clark","date":"2026-06-08","result":"Pass","src":"External","open":0},{"test":"Water Quality (WATER-QA)","unit":"Environmental Testing","who":"Logan Young","date":"2026-06-08","result":"Pass","src":"External","open":0},{"test":"Soil Metals (SOIL-MET)","unit":"Environmental Testing","who":"Olivia Clark","date":"2026-07-01","result":"Retest Required","src":"External","open":1},{"test":"Soil Metals (SOIL-MET)","unit":"Environmental Testing","who":"Logan Young","date":"2026-07-01","result":"Pass","src":"External","open":0},{"test":"Mycotoxin Panel (MYCO-TOX)","unit":"Food Safety Laboratory","who":"Noah Brown","date":"2026-08-02","result":"Pass","src":"External","open":0},{"test":"Mycotoxin Panel (MYCO-TOX)","unit":"Food Safety Laboratory","who":"Chloe Walker","date":"2026-08-02","result":"Pass","src":"External","open":0},{"test":"E.Coli PT (ECOLI-PT)","unit":"Microbiology Diagnostics","who":"Taylor Baker","date":"2025-12-03","result":"Pass","src":"External","open":0},{"test":"E.Coli PT (ECOLI-PT)","unit":"Microbiology Diagnostics","who":"Lucas Garcia","date":"2025-12-03","result":"Pass","src":"External","open":0},{"test":"Campylobacter PT (CAMPY-PT)","unit":"Microbiology Diagnostics","who":"Taylor Baker","date":"2024-09-18","result":"Pass","src":"External","open":0},{"test":"Campylobacter PT (CAMPY-PT)","unit":"Microbiology Diagnostics","who":"Ryan Jones","date":"2024-09-18","result":"Pass","src":"External","open":0},{"test":"Campylobacter PT (CAMPY-PT)","unit":"Microbiology Diagnostics","who":"Taylor Baker","date":"2025-09-18","result":"Pass","src":"External","open":0},{"test":"Campylobacter PT (CAMPY-PT)","unit":"Microbiology Diagnostics","who":"Ryan Jones","date":"2025-09-18","result":"Pass","src":"External","open":0},{"test":"Legionella PT (LEGIO-PT)","unit":"Environmental Testing","who":"Olivia Clark","date":"2026-07-15","result":"Pass","src":"External","open":0},{"test":"Legionella PT (LEGIO-PT)","unit":"Environmental Testing","who":"Riley Davis","date":"2026-07-15","result":"Pass","src":"External","open":0},{"test":"MRSA PT (MRSA-PT)","unit":"Microbiology Diagnostics","who":"Lucas Garcia","date":"2025-11-28","result":"Pass","src":"External","open":0},{"test":"MRSA PT (MRSA-PT)","unit":"Microbiology Diagnostics","who":"Ryan Jones","date":"2025-11-28","result":"Pass","src":"External","open":0},{"test":"AFB Culture (AFB-CULT)","unit":"Microbiology Diagnostics","who":"Taylor Baker","date":"2026-08-20","result":"Retest Required","src":"External","open":0},{"test":"AFB Culture (AFB-CULT)","unit":"Microbiology Diagnostics","who":"Lucas Garcia","date":"2026-08-20","result":"Pass","src":"External","open":0},{"test":"AFB Culture (AFB-CULT)","unit":"Microbiology Diagnostics","who":"Taylor Baker","date":"2026-09-15","result":"Pass","src":"External","open":0},{"test":"Copper Analysis (COPPER-01)","unit":"Environmental Testing","who":"Riley Davis","date":"2025-12-15","result":"Pass","src":"External","open":0},{"test":"Copper Analysis (COPPER-01)","unit":"Environmental Testing","who":"Logan Young","date":"2025-12-15","result":"Pass","src":"External","open":0},{"test":"Arsenic Analysis (ARSENIC-01)","unit":"Environmental Testing","who":"Olivia Clark","date":"2024-10-30","result":"Pass","src":"External","open":0},{"test":"Arsenic Analysis (ARSENIC-01)","unit":"Environmental Testing","who":"Logan Young","date":"2024-10-30","result":"Pass","src":"External","open":0},{"test":"Arsenic Analysis (ARSENIC-01)","unit":"Environmental Testing","who":"Olivia Clark","date":"2025-10-30","result":"Pass","src":"External","open":0},{"test":"Arsenic Analysis (ARSENIC-01)","unit":"Environmental Testing","who":"Logan Young","date":"2025-10-30","result":"Pass","src":"External","open":0},{"test":"Mercury Analysis (MERCURY-01)","unit":"Environmental Testing","who":"Riley Davis","date":"2026-05-05","result":"Pass","src":"External","open":0},{"test":"Mercury Analysis (MERCURY-01)","unit":"Environmental Testing","who":"Parker Johnson","date":"2026-05-05","result":"Pass","src":"External","open":0},{"test":"Cadmium Analysis (CADMIUM-01)","unit":"Environmental Testing","who":"Riley Davis","date":"2026-10-20","result":"Retest Required","src":"External","open":1},{"test":"Cadmium Analysis (CADMIUM-01)","unit":"Environmental Testing","who":"Logan Young","date":"2026-10-20","result":"Pass","src":"External","open":0},{"test":"Cryptosporidium (CRYPTO-PCR)","unit":"Molecular Biology","who":"Kennedy Edwards","date":"2026-09-10","result":"Pass","src":"External","open":0},{"test":"Cryptosporidium (CRYPTO-PCR)","unit":"Molecular Biology","who":"Ethan Hall","date":"2026-09-10","result":"Pass","src":"External","open":0},{"test":"Giardia Detection (GIARDIA-PT)","unit":"Molecular Biology","who":"Sophia Green","date":"2024-10-05","result":"Pass","src":"External","open":0},{"test":"Giardia Detection (GIARDIA-PT)","unit":"Molecular Biology","who":"Ethan Hall","date":"2024-10-05","result":"Pass","src":"External","open":0},{"test":"Giardia Detection (GIARDIA-PT)","unit":"Molecular Biology","who":"Sophia Green","date":"2026-10-05","result":"Pass","src":"External","open":0},{"test":"Giardia Detection (GIARDIA-PT)","unit":"Molecular Biology","who":"Ethan Hall","date":"2026-10-05","result":"Pass","src":"External","open":0},{"test":"Feed Safety Panel (FEED-01)","unit":"Food Safety Laboratory","who":"Jordan Campbell","date":"2025-12-19","result":"Pass","src":"External","open":0},{"test":"Feed Safety Panel (FEED-01)","unit":"Food Safety Laboratory","who":"Natalie Harris","date":"2025-12-19","result":"Pass","src":"External","open":0},{"test":"Residue Analysis (RESIDUE-01)","unit":"Food Safety Laboratory","who":"Noah Brown","date":"2025-03-19","result":"Pass","src":"External","open":0},{"test":"Residue Analysis (RESIDUE-01)","unit":"Food Safety Laboratory","who":"Jordan Campbell","date":"2025-03-19","result":"Pass","src":"External","open":0},{"test":"Residue Analysis (RESIDUE-01)","unit":"Food Safety Laboratory","who":"Noah Brown","date":"2026-03-19","result":"Pass","src":"External","open":0},{"test":"Residue Analysis (RESIDUE-01)","unit":"Food Safety Laboratory","who":"Jordan Campbell","date":"2026-03-19","result":"Skipped","src":"External","open":0},{"test":"Surface Swab Panel (SWAB-01)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2025-11-12","result":"Pass","src":"External","open":0},{"test":"Surface Swab Panel (SWAB-01)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2025-11-12","result":"Pass","src":"External","open":0},{"test":"Surface Swab Panel (SWAB-01)","unit":"Biosecurity Operations","who":"Dylan Nelson","date":"2026-11-12","result":"Pass","src":"External","open":0},{"test":"Surface Swab Panel (SWAB-01)","unit":"Biosecurity Operations","who":"Victoria Thomas","date":"2026-11-12","result":"Pass","src":"External","open":0}],"units":["Administration","Biosecurity Operations","Chemistry Diagnostics","Chemistry Research","Environmental Testing","Food Safety Laboratory","Media Preparation","Microbiology Diagnostics","Molecular Biology","Quality Assurance"]};
+const RD=new Date('2026-11-20T00:00:00');
+const days=s=>Math.round((new Date(s+'T00:00:00')-RD)/864e5);
+D.tests.forEach(t=>{t.d=days(t.planned);t.s=t.d<0?'Overdue':t.d<=60?'Due Soon':'Up to Date';});
+const CL={'Overdue':'var(--crit)','Due Soon':'var(--warn)','Up to Date':'var(--good)'};
+const IC={'Overdue':['o','✕'],'Due Soon':['s','!'],'Up to Date':['u','✓']};
+const ic=s=>`<span class="ic ${IC[s][0]}" aria-hidden="true">${IC[s][1]}</span>`;
+const ORDER=['Overdue','Due Soon','Up to Date'];
+const $=id=>document.getElementById(id);
+const fmt=s=>new Date(s+'T00:00:00').toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'});
+let unit='All',status='All';
+$('dUnit').innerHTML=['All',...D.units].map(u=>`<option>${u}</option>`).join('');
+$('dUnit').onchange=e=>{unit=e.target.value;draw()};
+function drawSeg(){$('dSeg').innerHTML=['All',...ORDER].map(s=>`<button type="button" aria-pressed="${status===s}" data-s="${s}">${s==='All'?'':ic(s)+' '}${s}</button>`).join('');
+ $('dSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{status=(status===b.dataset.s)?'All':b.dataset.s;draw()});}
+const tip=$('dTip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+12,y=e.clientY+12;if(x+r.width>innerWidth-8)x=e.clientX-r.width-12;if(y+r.height>innerHeight-8)y=e.clientY-r.height-12;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none'}
+function draw(){
+ drawSeg();
+ const T=D.tests.filter(t=>unit==='All'||t.unit===unit);
+ const C=D.comp.filter(c=>unit==='All'||c.unit===unit);
+ const n=s=>T.filter(t=>t.s===s).length;
+ const kp=[['Total tests',T.length,''],['Overdue',n('Overdue'),'Overdue'],['Due soon',n('Due Soon'),'Due Soon'],['On track',T.length?Math.round(100*n('Up to Date')/T.length)+'%':'0%','Up to Date'],['Open retests',C.reduce((a,c)=>a+c.open,0),'']];
+ $('dKpi').innerHTML=kp.map(k=>`<div class="kpi"><div class="l">${k[2]?ic(k[2]):''}${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
+ // donut
+ const R=54,Cc=2*Math.PI*R,tot=T.length;let off=0,arcs='';
+ ORDER.forEach(s=>{const v=n(s);if(!v)return;const len=v/tot*Cc,gap=v===tot?0:2.5;
+  arcs+=`<circle class="arc" tabindex="0" data-s="${s}" cx="80" cy="80" r="${R}" fill="none" stroke="${CL[s]}" stroke-width="${status===s?24:20}" stroke-dasharray="${Math.max(len-gap,.5)} ${Cc}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)" style="cursor:pointer;opacity:${status==='All'||status===s?1:.3}"/>`;off+=len;});
+ $('dDonut').innerHTML=`<svg viewBox="0 0 160 160" width="100%" style="max-width:210px;display:block;margin:0 auto" role="img" aria-label="Donut chart of tests by status">${arcs}<text x="80" y="82" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--text)">${tot}</text><text x="80" y="98" text-anchor="middle">tests</text></svg>`;
+ $('dDonut').querySelectorAll('.arc').forEach(a=>{const s=a.dataset.s,v=n(s);
+  a.onmousemove=e=>showTip(e,`<b>${s}</b>: ${v} (${Math.round(100*v/tot)}%)`);a.onmouseleave=hideTip;
+  a.onclick=()=>{status=status===s?'All':s;draw()};a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.onclick()}};});
+ $('dLegend').innerHTML=ORDER.map(s=>`<button type="button" data-s="${s}">${ic(s)} ${s} <b>${n(s)}</b></button>`).join('');
+ $('dLegend').querySelectorAll('button').forEach(b=>b.onclick=()=>{status=status===b.dataset.s?'All':b.dataset.s;draw()});
+ // tests table
+ const rows=T.filter(t=>status==='All'||t.s===status).sort((a,b)=>a.d-b.d);
+ $('dCount').textContent=`(${rows.length})`;
+ $('dTests').innerHTML=rows.length?`<table><thead><tr><th>Test</th><th>Unit</th><th>Planned</th><th class="n">Days</th><th>Status</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${t.name}</td><td>${t.unit}</td><td>${fmt(t.planned)}</td><td class="n">${t.d}</td><td><span class="pill">${ic(t.s)} ${t.s}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No tests match.</div>';
+ // monthly bars (Pass results)
+ const m={};C.filter(c=>c.result==='Pass').forEach(c=>{const k=c.date.slice(0,7);m[k]=(m[k]||0)+1});
+ const ks=Object.keys(m).filter(k=>k>='2025-12'&&k<='2026-11').sort();
+ if(!ks.length){$('dBars').innerHTML='<div class="empty">No completions.</div>'}else{
+  // continuous month range
+  const all=[];let [y,mo]=ks[0].split('-').map(Number);const [y2,m2]=ks[ks.length-1].split('-').map(Number);
+  [y,mo]=[2025,12];while(y<2026||(y===2026&&mo<=11)){all.push(`${y}-${String(mo).padStart(2,'0')}`);mo++;if(mo>12){mo=1;y++}}
+  const mx=Math.max(...all.map(k=>m[k]||0)),top=Math.max(4,Math.ceil(mx/4)*4);
+  const W=480,H=210,L=28,B=34,Tp=8,bw=(W-L)/all.length;
+  let g='';for(let i=0;i<=4;i++){const v=top/4*i,yy=Tp+(H-B-Tp)*(1-v/top);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${v}</text>`;}
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  all.forEach((k,i)=>{const v=m[k]||0,h=(H-B-Tp)*v/top,x=L+i*bw+bw*.2,w=bw*.6,y=H-B-h;
+   if(v)g+=`<path d="M${x},${H-B} V${y+4} Q${x},${y} ${x+4},${y} H${x+w-4} Q${x+w},${y} ${x+w},${y+4} V${H-B} Z" fill="var(--accent)"/>`;
+   g+=`<rect class="hit" tabindex="0" data-k="${k}" x="${L+i*bw}" y="${Tp}" width="${bw}" height="${H-B-Tp}" fill="transparent" style="outline-offset:-2px"/>`;
+   g+=`<text x="${L+i*bw+bw/2}" y="${H-B+14}" text-anchor="middle">${mn[+k.slice(5)-1]}</text>`;
+   if(k.slice(5)==='01'||i===0)g+=`<text x="${L+i*bw+bw/2}" y="${H-B+28}" text-anchor="middle">${k.slice(0,4)}</text>`;});
+  $('dBars').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Completed tests per month">${g}</svg>`;
+  $('dBars').querySelectorAll('.hit').forEach(r=>{const k=r.dataset.k,v=m[k]||0,lab=`<b>${mn[+k.slice(5)-1]} ${k.slice(0,4)}</b><br>${v} completed`;
+   r.onmousemove=e=>showTip(e,lab);r.onmouseleave=hideTip;r.onfocus=()=>{const b=r.getBoundingClientRect();showTip({clientX:b.left+b.width/2,clientY:b.top},lab)};r.onblur=hideTip;});
+ }
+ // retests
+ const R2=C.filter(c=>c.open).sort((a,b)=>a.date.localeCompare(b.date));
+ $('dRetests').innerHTML=R2.length?`<table><thead><tr><th>Employee</th><th>Test</th><th>Date</th><th>Result</th></tr></thead><tbody>${R2.map(c=>`<tr><td>${c.who}</td><td>${c.test}</td><td>${fmt(c.date)}</td><td>${c.result}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No open retests for this unit.</div>';
+}
+draw();
+})();
+</script>
+</div>
+
+      <p><a href="data/PortfolioCertData_v2.xlsx" download>Download the fictional sample workbook (Excel)</a></p>
       <figure>
         <img src="images/NorthStar_ERD.png" alt="Entity relationship diagram of the Certification and Test Tracking database" onerror="this.closest('figure').style.display='none'">
         <figcaption>Entity relationship diagram (ERD) for the certification database.</figcaption>
@@ -216,14 +345,14 @@
     </div>
 
     <!-- Project 2 -->
-    <h3>2. Employee Training Database, another Work Project</h3>
+    <h3>2. Employee Training Database</h3>
     <div class="card">
-      <p><strong>The problem:</strong> training records for staff needed to be tracked and reported on in one place instead of scattered files. I do not have any examples of this database currently.</p>
+      <p><strong>The problem:</strong> training records for staff needed to be tracked and reported on in one place instead of scattered files.</p>
       <p><strong>What I built:</strong></p>
       <ul>
         <li>A star schema data model with fact and dimension tables and bridge tables.</li>
         <li>DAX calculated columns to turn raw records into the statuses people actually need to see.</li>
-        <li>A four-page Power BI dashboard for reporting.</li>
+        <li>A two-page Power BI dashboard for reporting.</li>
         <li>Three automated Power Automate flows to keep records current without manual work.</li>
         <li>A Power App to add training records to the database.</li>
       </ul>
@@ -290,7 +419,7 @@
   <div class="wrap">
     <h2>Contact</h2>
     <p>I'm looking for opportunities to start my career in database development and IT.</p>
-    <div class="todo"><span class="label">TO ADD</span><br>My Email: <code>&lt;a href="jada.r.gordon@gmail.com"&gt;jada.r.gordon@gmail.com&lt;/a&gt;</code></div>
+    <div class="todo"><span class="label">TO ADD</span><br>Add the email address you're comfortable having on a public page, as a link: <code>&lt;a href="mailto:you@example.com"&gt;you@example.com&lt;/a&gt;</code></div>
     <p><a href="https://github.com/ChickensHouse">GitHub</a></p>
   </div>
 </section>
