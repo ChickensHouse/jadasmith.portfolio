@@ -37,6 +37,8 @@
   .why strong{display:block;margin-bottom:2px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin:16px 0}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .refs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .refs .wide{grid-column:1/-1}
   .timeline{border-left:3px solid var(--accent);margin:8px 0 0 8px;padding-left:22px}
   .entry{position:relative;margin-bottom:26px}
   .entry::before{content:"";position:absolute;left:-31px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
@@ -53,6 +55,7 @@
   .todo{border:2px dashed var(--todo);background:var(--todo-bg);border-radius:12px;padding:16px 20px;margin:16px 0}
   .todo .label{display:inline-block;background:var(--todo);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.08em;padding:1px 8px;border-radius:4px;margin-bottom:6px}
   code{overflow-wrap:anywhere}
+  pre code{overflow-wrap:normal;white-space:pre}
   .todo,.card{overflow-wrap:anywhere}
   footer{padding:32px 0;text-align:center;color:var(--muted);font-size:.9rem}
   @media (max-width:640px){ nav a{margin:0 12px 0 0} section{padding:40px 0} }
@@ -192,6 +195,7 @@
         <li>Internal and external completion records, with results, non-conformance (NC) tickets, and retest tracking.</li>
         <li>A many-to-many link between units and worksites using a bridge table, and between tests and employees using an assignment table.</li>
         <li>A Power App to add training and certification records to the database.</li>
+        <li>Automated email reminders for certifications that are coming due or overdue (built into the system; the lab chose not to switch them on).</li>
         <li>A Power BI dashboard that flags tests as <em>Overdue</em>, <em>Due Soon</em>, or <em>Up to Date</em>, and shows completions and open retests.</li>
       </ul>
       <p><strong>Tools:</strong> Excel, Power Query, Power Apps, Power BI, DAX</p>
@@ -377,15 +381,84 @@ draw();
 <section id="code">
   <div class="wrap">
     <h2>Programming Work Sample</h2>
-    <div class="todo">
-      <span class="label">TO ADD</span><br>
-      I haven't gotten my code example yet. Forgot to grab it. Will grab later.
-    </div>
-    <pre><code>Code should go here</code></pre>
-    <p><strong>What it does:</strong> It does coding</p>
+    <p>DAX (Data Analysis Expressions) from my Employee Training Database in Power BI. Three pieces: a bridge table, the due date logic, and a measure that explains what the user has selected.</p>
+
+    <h3>1. Linking employees to their supervisors (calculated bridge table)</h3>
+    <pre><code>SuperEmployeeBridge = 
+SELECTCOLUMNS(
+    FILTER(
+        CROSSJOIN(
+            SELECTCOLUMNS(&#x27;Employee_Unit&#x27;, 
+                &quot;EmpID&quot;, &#x27;Employee_Unit&#x27;[EmployeeID ], 
+                &quot;EmpUnit&quot;, &#x27;Employee_Unit&#x27;[Unit(s)]),
+            SELECTCOLUMNS(&#x27;Supervisor_Unit&#x27;, 
+                &quot;SupName&quot;, &#x27;Supervisor_Unit&#x27;[Supervisor], 
+                &quot;SupUnit&quot;, &#x27;Supervisor_Unit&#x27;[Unit ID])
+        ),
+        [EmpUnit] = [SupUnit]
+    ),
+    &quot;EmployeeID&quot;, [EmpID],
+    &quot;SupervisorName&quot;, [SupName]
+)</code></pre>
+    <p><strong>What it does:</strong> employees and supervisors are not linked directly. Both belong to units, and one supervisor can oversee several employees. This builds a bridge table by pairing every employee with every supervisor (<code>CROSSJOIN</code>), keeping only the pairs that share a unit (<code>FILTER</code>), and returning the two columns the model needs. The result is a table the model can use to connect employees to their supervisors.</p>
+
+    <h3>2. Due date and status logic</h3>
+    <pre><code>NextDue = TrainingCompletion[DateCompleted] + (RELATED(Trainings[RecurranceYears]) * 365)
+
+Status = 
+IF (   
+    TrainingCompletion[NextDue] &lt; TODAY(), &quot;Overdue&quot;,
+    IF( 
+        TrainingCompletion[NextDue] &lt;= TODAY() + 30, &quot;Due soon&quot;,
+        &quot;Up to date&quot;
+    )
+)
+
+Days Due Soon = 
+VAR DaysDifference = &#x27;TrainingCompletion&#x27;[NextDue] - TODAY() 
+RETURN 
+    IF( DaysDifference &gt;= 0 &amp;&amp; DaysDifference &lt;= 30, DaysDifference, BLANK())</code></pre>
+    <p><strong>What it does:</strong> each training has a recurrence period in years. <code>NextDue</code> adds that period to the date the employee completed it, pulling the period from the Trainings table with <code>RELATED</code>. <code>Status</code> compares the due date to today: past due is Overdue, within 30 days is Due soon, anything else is Up to date. <code>Days Due Soon</code> returns the days remaining for the trainings in that 30-day window.</p>
+
+    <h3>3. A measure that tells the user what they selected</h3>
+    <pre><code>Selection Summary = 
+VAR EmployeeCount =
+    COUNTROWS(ALLSELECTED(employee[Full Name]))
+
+VAR TrainingCount =
+    COUNTROWS(ALLSELECTED(Trainings[Title]))
+
+VAR TrainingName =
+    CONCATENATEX(
+        ALLSELECTED(Trainings[Title]),
+        Trainings[Title],
+        &quot;, &quot;
+    )
+
+RETURN
+SWITCH(
+    TRUE(),
+
+    EmployeeCount = 0 &amp;&amp; TrainingCount = 0,
+        &quot;No selection made yet&quot;,
+
+    EmployeeCount &gt; 0 &amp;&amp; TrainingCount = 0,
+        EmployeeCount &amp; &quot; employee(s) selected. Please pick a training&quot;,
+
+    EmployeeCount = 0 &amp;&amp; TrainingCount = 1,
+        &quot;Training picked: &quot; &amp; TrainingName,
+
+    EmployeeCount &gt; 0 &amp;&amp; TrainingCount = 1,
+        EmployeeCount &amp; &quot; employee(s) for: &quot; &amp; TrainingName,
+
+    EmployeeCount &gt; 0 &amp;&amp; TrainingCount &gt; 1,
+        EmployeeCount &amp; &quot; employee(s) selected for multiple trainings&quot;
+)</code></pre>
+    <p><strong>What it does:</strong> the report lets users select employees and trainings. <code>ALLSELECTED</code> counts what the user has chosen, <code>CONCATENATEX</code> joins the training names, and <code>SWITCH(TRUE(), ...)</code> returns a plain-language message for each case, such as no selection yet, or a prompt to pick a training.</p>
+
     <div class="why">
       <strong>Why this is here</strong>
-      We just don't know yet.
+      This is the code behind my training database reports. It shows I can turn business rules (recurring training, due dates, who supervises whom) into logic. It also shows data modelling (resolving a many-to-many link with a bridge table), working with relationships across tables (<code>RELATED</code>), and writing for the user: the selection message guides people instead of leaving a blank report.
     </div>
   </div>
 </section>
@@ -393,11 +466,20 @@ draw();
 <!-- ============ REFERENCES ============ -->
 <section id="references">
   <div class="wrap">
-    <h2>References &amp; Accolades NOT DONE YET STILL WAITING</h2>
-    <div class="grid">
-      <div class="todo"><span class="label">TO ADD</span><br><blockquote>&ldquo;[Quote from reference 1]&rdquo;</blockquote><p>[Name], [Role / relationship]</p></div>
-      <div class="todo"><span class="label">TO ADD</span><br><blockquote>&ldquo;[Quote from reference 2]&rdquo;</blockquote><p>[Name], [Role / relationship]</p></div>
-      <div class="todo"><span class="label">TO ADD</span><br><blockquote>&ldquo;[Quote from reference 3]&rdquo;</blockquote><p>[Name], [Role / relationship]</p></div>
+    <h2>References &amp; Accolades</h2>
+    <div class="grid refs">
+      <div class="card">
+        <blockquote>&ldquo;Jada was highly responsive and collaborative throughout the development of the Power BI certification database. She quickly addressed technical issues, incorporated requested customizations, and developed an easy-to-use system that allows supervisors to enter and track both annual proficiency panel certifications and initial certifications for newly trained analysts. She successfully implemented functionality to maintain annual or biennial certification dates for group panels while accommodating individual certification dates and created multiple dashboards that allow users to filter information by employee, test, certification status, and due dates, including automated reminders for certifications that are coming due or overdue. Her attention to detail, problem-solving abilities, and clear communication were key to delivering a user-friendly tool that meets the laboratory's needs.&rdquo;</blockquote>
+        <p><strong>Jennifer Petrak</strong><br>Quality Assurance Coordinator, Lethbridge Laboratory, Canadian Food Inspection Agency</p>
+      </div>
+      <div class="card">
+        <blockquote>&ldquo;I would like to recognize Jada Smith for her outstanding work with the IT Client Services - Onsite IT Support team. Jada provides exceptional customer service by patiently assisting clients and explaining technical issues clearly. Her troubleshooting knowledge is impressive, as she quickly identifies the root cause of problems and resolves them reliably. Jada manages her work independently with little oversight, which has made her an indispensable member of the team. Thank you, Jada, for your dedication and hard work in supporting the Lethbridge National Centre for Animal Disease Laboratory, Canadian Food Inspection Agency, and the Government of Canada.&rdquo;</blockquote>
+        <p><strong>Gerard Biggins</strong><br>Informatics Support Analyst, IT Client Care Centre, Canadian Food Inspection Agency</p>
+      </div>
+      <div class="card wide">
+        <blockquote>&ldquo;Jada is a database wizard.&rdquo;</blockquote>
+        <p><strong>Tim Frantz</strong><br>Instructor, Computer Information Technology, Lethbridge Polytechnic</p>
+      </div>
     </div>
     <div class="card">
       <strong>Academic recognition:</strong> Dean's List, Lethbridge Polytechnic
